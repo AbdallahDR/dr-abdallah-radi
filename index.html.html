@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr.Abdallah radi | حاسبة الجرعات الدوائية للأطفال</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- PWA Meta Tags for Mobile App Installation -->
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dr.Abdallah radi" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" />
+  
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            medical: {
+              50: '#eef6ff',
+              100: '#d9eaff',
+              200: '#bcdbff',
+              300: '#8ec4ff',
+              400: '#59a3ff',
+              500: '#337eff',
+              600: '#1b5ef5',
+              700: '#1449e1',
+              800: '#173cb6',
+              900: '#19378f',
+            },
+            accent: {
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & print rules */
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: radial-gradient(circle at top right, #e0f2fe 0%, #f8fafc 45%, #eef2ff 100%);
+      color: #0f172a;
+    }
+
+    /* Attractive modern buttons */
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%);
+      box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-primary-glow:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0e7490 100%);
+      box-shadow: 0 12px 24px -4px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transform: translateY(-2px);
+    }
+    .btn-primary-glow:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-whatsapp-glow {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 6px 16px -3px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.25s ease;
+    }
+    .btn-whatsapp-glow:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 10px 20px -3px rgba(16, 185, 129, 0.5);
+      transform: translateY(-1.5px);
+    }
+
+    .btn-soft {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: all 0.2s ease;
+    }
+    .btn-soft:hover {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .cat-btn {
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .cat-btn.active-pill {
+      background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      transform: translateY(-1px);
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+
+    /* Smooth transitions */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-medical-200 selection:text-medical-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium transition-all duration-300">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">تم النسخ بنجاح</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-l from-indigo-900 via-blue-700 to-cyan-600 text-white shadow-lg shadow-blue-900/15 sticky top-0 z-30 border-b border-white/15">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-lg">
+          <i data-lucide="stethoscope" class="w-6 h-6 text-cyan-200"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight drop-shadow-sm" dir="ltr" style="text-align: right;">
+            Dr.Abdallah radi
+          </h1>
+          <p class="text-xs sm:text-sm text-cyan-100 font-medium">
+            حاسبة الجرعات الدوائية للأطفال • تعمل محلياً بدون إنترنت
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 no-print">
+        <button id="install-app-btn" onclick="triggerAppInstall()" title="تثبيت التطبيق كأيقونة على الهاتف (PWA)" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2.5 rounded-2xl border border-emerald-300/50 shadow-lg shadow-emerald-900/20 transition-all cursor-pointer">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>تثبيت التطبيق</span>
+        </button>
+
+        <button onclick="downloadOfflineCopy()" title="تنزيل نسخة أوفلاين (ملف HTML يفتح في المتصفح وليس APK)" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 active:scale-95 backdrop-blur-md text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-2xl border border-white/30 shadow-sm transition-all cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4 text-cyan-200"></i>
+          <span>تنزيل نسخة أوفلاين</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Install App Modal (Fallback for iOS / In-App Browsers / Desktop) -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">تثبيت تطبيق Dr.Abdallah radi</h3>
+            <p class="text-xs text-slate-500">يعمل كأيقونة مستقلة على شاشة هاتفك</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="install-modal-body" class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <!-- Populated dynamically based on device -->
+      </div>
+
+      <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+        ملاحظة: ملف HTML يُفتح في المتصفح للعمل بدون إنترنت ولا يُثبّت كحزمة APK مستقلة.
+      </p>
+
+      <div class="pt-1 flex flex-wrap gap-2">
+        <button onclick="downloadOfflineCopy(); closeInstallModal();" class="flex-1 btn-primary-glow text-white font-bold py-2.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>تنزيل نسخة أوفلاين</span>
+        </button>
+        <button onclick="closeInstallModal()" class="btn-soft text-slate-700 font-bold py-2.5 px-4 rounded-2xl text-xs sm:text-sm cursor-pointer">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+
+    <!-- Quick Drug Category Filter & Search -->
+    <section class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg shadow-slate-200/60 border border-white p-5 sm:p-6 space-y-5 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/25">
+            <i data-lucide="calculator" class="w-4 h-4"></i>
+          </span>
+          <h2 class="text-lg font-extrabold text-slate-800">بيانات المريض والدواء</h2>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="flex flex-wrap gap-2" id="category-filters">
+          <button type="button" data-cat="all" class="cat-btn active-pill px-3.5 py-2 rounded-2xl text-xs font-bold cursor-pointer">الكل</button>
+          <button type="button" data-cat="analgesic" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100/90 text-slate-600 hover:bg-blue-50 hover:text-blue-700 cursor-pointer">مسكنات وخافض حرارة</button>
+          <button type="button" data-cat="antibiotic" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100/90 text-slate-600 hover:bg-blue-50 hover:text-blue-700 cursor-pointer">مضادات حيوية</button>
+          <button type="button" data-cat="allergy" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100/90 text-slate-600 hover:bg-blue-50 hover:text-blue-700 cursor-pointer">أدوية الحساسية</button>
+          <button type="button" data-cat="anthelmintic" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100/90 text-slate-600 hover:bg-blue-50 hover:text-blue-700 cursor-pointer">أدوية الديدان</button>
+          <button type="button" data-cat="other" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-100/90 text-slate-600 hover:bg-blue-50 hover:text-blue-700 cursor-pointer">تنفسية وكورتيزون</button>
+        </div>
+      </div>
+
+      <!-- Form Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Medication Search & Select -->
+        <div class="md:col-span-2 space-y-1.5">
+          <label for="drug-search" class="block text-sm font-bold text-slate-700">
+            1. اختر الدواء (الاسم العلمي أو التجاري الشائع)
+          </label>
+          <div class="relative">
+            <input 
+              type="text" 
+              id="drug-search" 
+              placeholder="ابحث بالاسم العربي أو الإنجليزي (مثال: Paracetamol، باراسيتامول، أوغمنتين...)" 
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500 focus:bg-white transition mb-2"
+            />
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          </div>
+          <select id="drug-select" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm sm:text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-medical-500 transition cursor-pointer">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <!-- Concentration / Formulation -->
+        <div class="space-y-1.5">
+          <label for="formulation-select" class="block text-sm font-bold text-slate-700">
+            2. التركيز / الشكل الصيدلاني
+          </label>
+          <select id="formulation-select" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-medical-500 transition cursor-pointer">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <!-- Indication / Clinical Condition -->
+        <div class="space-y-1.5">
+          <label for="indication-select" class="block text-sm font-bold text-slate-700">
+            3. الحالة المرضية / الاستطباب
+          </label>
+          <select id="indication-select" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-medical-500 transition cursor-pointer">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <!-- Weight Input -->
+        <div class="space-y-1.5">
+          <label for="weight-input" class="block text-sm font-bold text-slate-700">
+            4. وزن الطفل (بالكيلوغرام - kg) <span class="text-xs font-normal text-slate-500">(أو اتركه فارغاً ليُحسب من العمر)</span>
+          </label>
+          <div class="relative">
+            <input 
+              type="number" 
+              id="weight-input" 
+              step="0.1" 
+              min="1" 
+              max="120" 
+              placeholder="مثال: 12.5" 
+              class="w-full pl-14 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500 transition"
+            />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">
+              كغ / kg
+            </span>
+          </div>
+          <!-- Quick Weight Chips -->
+          <div class="flex flex-wrap gap-1.5 pt-1.5">
+            <span class="text-xs text-slate-400 font-semibold self-center ml-1">أوزان سريعة:</span>
+            <button type="button" onclick="setQuickWeight(5)" class="px-3 py-1 text-xs font-bold bg-blue-50/80 text-blue-700 border border-blue-200/70 hover:bg-blue-600 hover:text-white hover:border-blue-600 rounded-xl shadow-2xs transition-all cursor-pointer">5 كغ</button>
+            <button type="button" onclick="setQuickWeight(8)" class="px-3 py-1 text-xs font-bold bg-blue-50/80 text-blue-700 border border-blue-200/70 hover:bg-blue-600 hover:text-white hover:border-blue-600 rounded-xl shadow-2xs transition-all cursor-pointer">8 كغ</button>
+            <button type="button" onclick="setQuickWeight(10)" class="px-3 py-1 text-xs font-bold bg-blue-50/80 text-blue-700 border border-blue-200/70 hover:bg-blue-600 hover:text-white hover:border-blue-600 rounded-xl shadow-2xs transition-all cursor-pointer">10 كغ</button>
+            <button type="button" onclick="setQuickWeight(15)" class="px-3 py-1 text-xs font-bold bg-blue-50/80 text-blue-700 border border-blue-200/70 hover:bg-blue-600 hover:text-white hover:border-blue-600 rounded-xl shadow-2xs transition-all cursor-pointer">15 كغ</button>
+            <button type="button" onclick="setQuickWeight(20)" class="px-3 py-1 text-xs font-bold bg-blue-50/80 text-blue-700 border border-blue-200/70 hover:bg-blue-600 hover:text-white hover:border-blue-600 rounded-xl shadow-2xs transition-all cursor-pointer">20 كغ</button>
+            <button type="button" onclick="setQuickWeight(25)" class="px-3 py-1 text-xs font-bold bg-blue-50/80 text-blue-700 border border-blue-200/70 hover:bg-blue-600 hover:text-white hover:border-blue-600 rounded-xl shadow-2xs transition-all cursor-pointer">25 كغ</button>
+          </div>
+        </div>
+
+        <!-- Optional Age Input -->
+        <div class="space-y-1.5">
+          <label for="age-input" class="block text-sm font-bold text-slate-700">
+            5. العمر (لتقدير الوزن تلقائياً والتنبيهات العمرية)
+          </label>
+          <div class="flex gap-2">
+            <input 
+              type="number" 
+              id="age-input" 
+              step="1" 
+              min="0" 
+              max="216" 
+              placeholder="مثال: 18" 
+              class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500 transition"
+            />
+            <select id="age-unit" class="px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-medical-500 cursor-pointer">
+              <option value="months">شهر</option>
+              <option value="years">سنة</option>
+            </select>
+          </div>
+          <p class="text-xs text-slate-400">إذا لم تدخل الوزن، سيتم تقديره تلقائياً من العمر وفق المعادلات القياسية للأطفال.</p>
+        </div>
+
+      </div>
+
+      <!-- Calculate & Reset Buttons -->
+      <div class="flex flex-wrap items-center gap-3 pt-3">
+        <button type="button" id="calculate-btn" class="flex-1 sm:flex-none sm:min-w-[220px] btn-primary-glow text-white font-extrabold py-3.5 px-7 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer">
+          <i data-lucide="sparkles" class="w-5 h-5 text-cyan-200"></i>
+          <span>احسب الجرعة الآن</span>
+        </button>
+
+        <button type="button" id="reset-btn" class="btn-soft text-slate-700 font-bold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-500"></i>
+          <span>مسح الحقول</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Validation Error Alert -->
+    <div id="error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold fade-in">
+      <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>
+      <span id="error-text">يرجى إدخال وزن صحيح للطفل.</span>
+    </div>
+
+    <!-- Result Card -->
+    <section id="result-section" class="hidden bg-white rounded-3xl shadow-xl shadow-blue-900/10 border border-blue-100 overflow-hidden fade-in print-card">
+      <!-- Result Card Header -->
+      <div class="bg-gradient-to-l from-blue-50 via-indigo-50/70 to-cyan-50 border-b border-blue-100 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 bg-blue-100/90 px-3 py-1 rounded-xl">
+            نتيجة الحساب الدوائي
+          </span>
+          <h3 id="res-drug-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">
+            Paracetamol (باراسيتامول)
+          </h3>
+          <p id="res-subtitle" class="text-xs sm:text-sm text-slate-600 font-medium">
+            التركيز: 120 ملغ / 5 مل • الوزن: 12 كغ
+          </p>
+        </div>
+        <div class="text-left bg-white/80 px-3.5 py-2 rounded-2xl border border-blue-100 shadow-2xs">
+          <span class="text-[11px] text-slate-400 block font-semibold">بواسطة</span>
+          <span class="text-sm font-extrabold bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent" dir="ltr">Dr.Abdallah radi</span>
+        </div>
+      </div>
+
+      <!-- Clinical Safety Alerts (if any) -->
+      <div id="res-alerts" class="hidden px-5 pt-4 space-y-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Primary Dose Highlight Grid -->
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Dose in mL -->
+        <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-600 text-white rounded-2xl p-4 shadow-lg shadow-blue-600/25 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-100">الجرعة الواحدة (الحجم)</span>
+            <span class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center">
+              <i data-lucide="syringe" class="w-4 h-4 text-cyan-200"></i>
+            </span>
+          </div>
+          <div class="my-2">
+            <span id="res-dose-ml" class="text-3xl sm:text-4xl font-extrabold tracking-tight">5.0</span>
+            <span class="text-lg font-bold mr-1">مل (mL)</span>
+          </div>
+          <div id="res-dose-mg" class="text-xs text-blue-100 font-medium border-t border-white/20 pt-2">
+            تعادل 120 ملغ لكل جرعة
+          </div>
+        </div>
+
+        <!-- Frequency -->
+        <div class="bg-gradient-to-b from-slate-50 to-blue-50/40 border border-blue-100/80 rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">التكرار اليومي</span>
+            <span class="w-7 h-7 rounded-xl bg-blue-100/80 flex items-center justify-center">
+              <i data-lucide="clock" class="w-4 h-4 text-blue-600"></i>
+            </span>
+          </div>
+          <div class="my-2">
+            <span id="res-frequency" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+              كل 6 ساعات (4 مرات يومياً)
+            </span>
+          </div>
+          <div id="res-daily-total" class="text-xs text-slate-500 font-medium border-t border-slate-200/80 pt-2">
+            الإجمالي اليومي: 20 مل (480 ملغ)
+          </div>
+        </div>
+
+        <!-- Duration -->
+        <div class="bg-gradient-to-b from-slate-50 to-cyan-50/40 border border-cyan-100/80 rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">مدة العلاج المقترحة</span>
+            <span class="w-7 h-7 rounded-xl bg-cyan-100/80 flex items-center justify-center">
+              <i data-lucide="calendar-days" class="w-4 h-4 text-cyan-700"></i>
+            </span>
+          </div>
+          <div class="my-2">
+            <span id="res-duration" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+              عند اللزوم (3 - 5 أيام)
+            </span>
+          </div>
+          <div id="res-indication-tag" class="text-xs text-blue-700 font-bold border-t border-slate-200/80 pt-2 truncate">
+            خفض الحرارة وتسكين الألم
+          </div>
+        </div>
+      </div>
+
+      <!-- Clinical Summary & Reference Details -->
+      <div class="px-5 pb-5 space-y-3">
+        <div class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-3.5 space-y-1">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+            <i data-lucide="info" class="w-4 h-4 text-amber-600"></i>
+            <span>شرح الحالة وتعليمات الإعطاء:</span>
+          </div>
+          <p id="res-clinical-notes" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            يُعطى عن طريق الفم مع أو بدون طعام. يجب رج الزجاجة جيداً قبل كل استخدام واستخدام سرنجة مدرجة لضمان دقة الجرعة.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+          <div>
+            <span class="font-bold text-slate-700">المعادلة المرجعية:</span>
+            <span id="res-formula">15 ملغ/كغ/جرعة</span>
+          </div>
+          <div>
+            <span class="font-bold text-slate-700">المرجع العلمي:</span>
+            <span id="res-source">Medscape / Harriet Lane Pediatric</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Copy, WhatsApp, Print -->
+        <div class="pt-2 flex flex-wrap items-center gap-3 no-print">
+          <button type="button" onclick="copyResultText()" class="flex-1 sm:flex-none bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-md shadow-slate-900/20 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4 text-cyan-300"></i>
+            <span>نسخ النتيجة</span>
+          </button>
+
+          <button type="button" onclick="shareWhatsApp()" class="flex-1 sm:flex-none btn-whatsapp-glow text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>مشاركة عبر واتساب</span>
+          </button>
+
+          <button type="button" onclick="window.print()" class="btn-soft text-slate-700 text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4 text-blue-600"></i>
+            <span>طباعة</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local History Section -->
+    <section class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-md shadow-slate-200/50 border border-white p-5 sm:p-6 space-y-4 no-print">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="history" class="w-4 h-4"></i>
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-800">آخر الحسابات على هذا الجهاز</h2>
+        </div>
+        <button type="button" id="clear-history-btn" onclick="clearHistory()" class="hidden text-xs font-bold text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 px-3.5 py-1.5 rounded-xl border border-rose-200/80 transition-all cursor-pointer">
+          حذف السجل
+        </button>
+      </div>
+
+      <div id="history-list" class="space-y-2.5">
+        <!-- Populated from localStorage -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clinical Disclaimer Footer -->
+  <footer class="bg-gradient-to-b from-slate-900 to-indigo-950 text-slate-300 mt-10 py-6 px-4 text-xs sm:text-sm">
+    <div class="max-w-4xl mx-auto space-y-3">
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-start gap-2.5">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+        <p class="text-slate-300 leading-relaxed">
+          <strong class="text-white">تنبيه سريري:</strong> تُجرى جميع الحسابات محلياً على جهازك ولا تُرسل أي بيانات. الجرعات مستندة إلى المراجع القياسية للأطفال؛ هذه أداة مساعدة ويجب دائماً مراجعة الوصفة الطبية وتركيز العبوة ووظائف الكلى والكبد والحساسية قبل الصرف أو الإعطاء.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between text-slate-400 text-xs pt-1 gap-2">
+        <p class="font-bold text-slate-200" dir="ltr">Dr.Abdallah radi — Pediatric Dosage Calculator</p>
+        <p>المراجع المعتمدة: Medscape Pediatrics &amp; Harriet Lane Handbook</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic & Pediatric Drug Database -->
+  <script>
+    /**
+     * Pediatric Medications Database
+     * All doses follow standard pediatric clinical references (Medscape / Harriet Lane).
+     */
+    const MEDICATIONS = [
+      {
+        id: 'paracetamol',
+        category: 'analgesic',
+        nameEn: 'Paracetamol (Acetaminophen)',
+        nameAr: 'باراسيتامول (خافض حرارة ومسكن)',
+        formulations: [
+          { id: 'para_120_5', label: 'شراب 120 ملغ / 5 مل (120 mg / 5 mL)', mg: 120, ml: 5, isDrops: false },
+          { id: 'para_250_5', label: 'شراب 250 ملغ / 5 مل (250 mg / 5 mL)', mg: 250, ml: 5, isDrops: false },
+          { id: 'para_100_1', label: 'نقط فموية 100 ملغ / 1 مل (100 mg / mL Drops)', mg: 100, ml: 1, isDrops: true }
+        ],
+        indications: [
+          {
+            id: 'para_fever',
+            label: 'خفض الحرارة وتسكين الألم الخفيف إلى المتوسط',
+            doseMgPerKgPerDose: 15,
+            dosesPerDay: 4,
+            frequencyText: 'كل 6 ساعات (حتى 4 مرات يومياً)',
+            durationText: 'عند اللزوم (عادة 3 - 5 أيام)',
+            maxSingleDoseMg: 1000,
+            maxDailyDoseMg: 4000,
+            formulaText: '15 ملغ/كغ/جرعة (المدى: 10-15 ملغ/كغ كل 4-6 ساعات)',
+            sourceText: 'Medscape / Harriet Lane',
+            notes: 'الحد الأقصى اليومي للأطفال 60-75 ملغ/كغ/يوم (بحد أقصى 4 غرام يومياً). يُمنع إعطاء مستحضرات متعددة تحتوي على الباراسيتامول لتجنب السمية الكبدية.'
+          }
+        ]
+      },
+      {
+        id: 'ibuprofen',
+        category: 'analgesic',
+        nameEn: 'Ibuprofen',
+        nameAr: 'إيبوبروفين (خافض حرارة ومضاد التهاب)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'ibu_100_5', label: 'شراب 100 ملغ / 5 مل (100 mg / 5 mL)', mg: 100, ml: 5, isDrops: false },
+          { id: 'ibu_200_5', label: 'شراب فورت 200 ملغ / 5 مل (200 mg / 5 mL Forte)', mg: 200, ml: 5, isDrops: false }
+        ],
+        indications: [
+          {
+            id: 'ibu_fever',
+            label: 'خفض الحرارة والالتهاب وتسكين الألم',
+            doseMgPerKgPerDose: 10,
+            dosesPerDay: 3,
+            frequencyText: 'كل 8 ساعات (3 مرات يومياً)',
+            durationText: 'عند اللزوم (3 - 5 أيام)',
+            maxSingleDoseMg: 600,
+            maxDailyDoseMg: 2400,
+            formulaText: '10 ملغ/كغ/جرعة (المدى: 5-10 ملغ/كغ كل 6-8 ساعات)',
+            sourceText: 'Medscape / Harriet Lane',
+            notes: 'يُفضل إعطاؤه بعد الطعام أو الحليب لتقليل تهيج المعدة. يُمنع استخدامه للأطفال دون عمر 6 أشهر، أو في حالات الجفاف الشديد والقصور الكلوي.'
+          }
+        ]
+      },
+      {
+        id: 'amoxicillin',
+        category: 'antibiotic',
+        nameEn: 'Amoxicillin',
+        nameAr: 'أموكسيسيلين (مضاد حيوي)',
+        formulations: [
+          { id: 'amox_125_5', label: 'معلق 125 ملغ / 5 مل (125 mg / 5 mL)', mg: 125, ml: 5 },
+          { id: 'amox_250_5', label: 'معلق 250 ملغ / 5 مل (250 mg / 5 mL)', mg: 250, ml: 5 },
+          { id: 'amox_400_5', label: 'معلق 400 ملغ / 5 مل (400 mg / 5 mL)', mg: 400, ml: 5 }
+        ],
+        indications: [
+          {
+            id: 'amox_standard',
+            label: 'التهابات الجهاز التنفسي / البلعوم / الأذن الخفيفة-المتوسطة',
+            doseMgPerKgPerDay: 45,
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً)',
+            durationText: '7 - 10 أيام (10 أيام لالتهاب اللوزتين العقدي)',
+            maxSingleDoseMg: 1000,
+            maxDailyDoseMg: 3000,
+            formulaText: '45 ملغ/كغ/يوم مقسمة كل 12 ساعة (المدى: 40-50 ملغ/كغ/يوم)',
+            sourceText: 'AAP / Medscape Pediatrics',
+            notes: 'يُرج المعلق جيداً قبل كل جرعة ويُحفظ حسب تعليمات العبوة (غالباً في الثلاجة بعد الحل لمدة 10-14 يوماً). يجب إكمال كامل مدة العلاج.'
+          },
+          {
+            id: 'amox_high',
+            label: 'التهاب الأذن الوسطى الحاد / الجيوب الأنفية (جرعة عالية)',
+            doseMgPerKgPerDay: 85,
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً)',
+            durationText: '7 - 10 أيام (10 أيام لمن هم دون سنتين)',
+            maxSingleDoseMg: 1500,
+            maxDailyDoseMg: 4000,
+            formulaText: '85 ملغ/كغ/يوم مقسمة كل 12 ساعة (المدى: 80-90 ملغ/كغ/يوم)',
+            sourceText: 'AAP Acute Otitis Media Guidelines',
+            notes: 'الجرعة العالية مخصصة للتغلب على المكورات الرئوية المقاومة. يُنصح باستخدام التركيز 400 ملغ/5 مل لتقليل حجم السائل المعطى.'
+          }
+        ]
+      },
+      {
+        id: 'amox_clav',
+        category: 'antibiotic',
+        nameEn: 'Amoxicillin / Clavulanate (Augmentin)',
+        nameAr: 'أموكسيسيلين + كلافولانيك (أوغمنتين)',
+        formulations: [
+          { id: 'ac_156', label: 'معلق 156.25 ملغ/5 مل (125 أموكسي / 31.25 كلافولانيك)', mg: 125, ml: 5 },
+          { id: 'ac_312', label: 'معلق 312.5 ملغ/5 مل (250 أموكسي / 62.5 كلافولانيك)', mg: 250, ml: 5 },
+          { id: 'ac_457', label: 'معلق 457 ملغ/5 مل (400 أموكسي / 57 كلافولانيك - 7:1)', mg: 400, ml: 5 },
+          { id: 'ac_642', label: 'معلق ES 642.9 ملغ/5 مل (600 أموكسي / 42.9 كلافولانيك - 14:1)', mg: 600, ml: 5 }
+        ],
+        indications: [
+          {
+            id: 'ac_standard',
+            label: 'التهابات تنفسية / جلدية / بولية (جرعة قياسية)',
+            doseMgPerKgPerDay: 40,
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً)',
+            durationText: '7 - 10 أيام',
+            maxSingleDoseMg: 875,
+            maxDailyDoseMg: 1750,
+            formulaText: '40 ملغ/كغ/يوم (من مكون الأموكسيسيلين) مقسمة كل 12 ساعة (المدى: 25-45 ملغ/كغ/يوم)',
+            sourceText: 'Medscape / Harriet Lane',
+            notes: 'تُحسب الجرعة بناءً على مكون الأموكسيسيلين. يُفضل إعطاؤه في بداية الوجبة لتحسين الامتصاص وتقليل الإسهال واضطرابات المعدة.'
+          },
+          {
+            id: 'ac_high',
+            label: 'التهاب الأذن الوسطى الحاد / التهاب رئوي (جرعة عالية)',
+            doseMgPerKgPerDay: 90,
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً)',
+            durationText: '10 أيام',
+            maxSingleDoseMg: 2000,
+            maxDailyDoseMg: 4000,
+            formulaText: '90 ملغ/كغ/يوم (من مكون الأموكسيسيلين) مقسمة كل 12 ساعة (المدى: 80-90 ملغ/كغ/يوم)',
+            sourceText: 'AAP / IDSA Guidelines',
+            notes: 'للجرعة العالية (90 ملغ/كغ/يوم) يُفضل اختيار تركيز 600/42.9 (ES) أو 400/57 لتجنب تجاوز الجرعة اليومية الآمنة لحمض الكلافولانيك المسبب للإسهال.'
+          }
+        ]
+      },
+      {
+        id: 'azithromycin',
+        category: 'antibiotic',
+        nameEn: 'Azithromycin',
+        nameAr: 'أزيثروميسين (مضاد حيوي)',
+        formulations: [
+          { id: 'azi_200_5', label: 'معلق 200 ملغ / 5 مل (200 mg / 5 mL)', mg: 200, ml: 5 }
+        ],
+        indications: [
+          {
+            id: 'azi_3day',
+            label: 'بروتوكول 3 أيام (التهابات الجهاز التنفسي / الأذن)',
+            doseMgPerKgPerDose: 10,
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (كل 24 ساعة)',
+            durationText: '3 أيام متتالية',
+            maxSingleDoseMg: 500,
+            maxDailyDoseMg: 500,
+            formulaText: '10 ملغ/كغ مرة واحدة يومياً لمدة 3 أيام',
+            sourceText: 'Medscape Pediatrics',
+            notes: 'يُعطى مرة واحدة يومياً في نفس الموعد مع أو بدون طعام. يجب رج الزجاجة جيداً قبل كل استخدام.'
+          },
+          {
+            id: 'azi_5day',
+            label: 'بروتوكول 5 أيام (اليوم الأول 10 ملغ/كغ ثم 5 ملغ/كغ)',
+            doseMgPerKgPerDose: 10,
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (اليوم 1: الجرعة الكاملة، الأيام 2-5: نصف الجرعة)',
+            durationText: '5 أيام',
+            maxSingleDoseMg: 500,
+            maxDailyDoseMg: 500,
+            formulaText: '10 ملغ/كغ في اليوم الأول، ثم 5 ملغ/كغ مرة يومياً في الأيام (2 إلى 5)',
+            sourceText: 'Medscape / Harriet Lane',
+            notes: 'الكمية الظاهرة أعلاه هي جرعة اليوم الأول (10 ملغ/كغ). في الأيام من الثاني إلى الخامس يُعطى نصف هذه الكمية (5 ملغ/كغ) مرة واحدة يومياً.'
+          }
+        ]
+      },
+      {
+        id: 'cefixime',
+        category: 'antibiotic',
+        nameEn: 'Cefixime',
+        nameAr: 'سيفيكسيم (سيفالوسبورين الجيل الثالث)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'cef_100_5', label: 'معلق 100 ملغ / 5 مل (100 mg / 5 mL)', mg: 100, ml: 5 }
+        ],
+        indications: [
+          {
+            id: 'cef_once',
+            label: 'التهابات المسالك البولية / الجهاز التنفسي (مرة يومياً)',
+            doseMgPerKgPerDay: 8,
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (كل 24 ساعة)',
+            durationText: '7 - 10 أيام (حتى 14 يوماً في التهاب الحويضة والكلية)',
+            maxSingleDoseMg: 400,
+            maxDailyDoseMg: 400,
+            formulaText: '8 ملغ/كغ/يوم تُعطى كجرعة واحدة يومياً',
+            sourceText: 'Medscape Pediatrics',
+            notes: 'يُعطى مع أو بدون طعام. لا يُشترط حفظ المعلق المحلول في الثلاجة (يُحفظ في درجة حرارة الغرفة أو الثلاجة لمدة أقصاها 14 يوماً).'
+          },
+          {
+            id: 'cef_bid',
+            label: 'التهابات المسالك البولية / الأذن (مقسمة مرتين يومياً)',
+            doseMgPerKgPerDay: 8,
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً)',
+            durationText: '7 - 10 أيام',
+            maxSingleDoseMg: 200,
+            maxDailyDoseMg: 400,
+            formulaText: '8 ملغ/كغ/يوم مقسمة على جرعتين (4 ملغ/كغ كل 12 ساعة)',
+            sourceText: 'Medscape Pediatrics',
+            notes: 'تقسيم الجرعة كل 12 ساعة قد يقلل من احتمالية حدوث الإسهال أو المغص البطني لدى بعض الأطفال.'
+          }
+        ]
+      },
+      {
+        id: 'cefdinir',
+        category: 'antibiotic',
+        nameEn: 'Cefdinir',
+        nameAr: 'سيفدينير (مضاد حيوي)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'cefd_125_5', label: 'معلق 125 ملغ / 5 مل (125 mg / 5 mL)', mg: 125, ml: 5 },
+          { id: 'cefd_250_5', label: 'معلق 250 ملغ / 5 مل (250 mg / 5 mL)', mg: 250, ml: 5 }
+        ],
+        indications: [
+          {
+            id: 'cefd_bid',
+            label: 'التهاب الأذن الوسطى / البلعوم / الجيوب (كل 12 ساعة)',
+            doseMgPerKgPerDay: 14,
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً)',
+            durationText: '5 - 10 أيام',
+            maxSingleDoseMg: 300,
+            maxDailyDoseMg: 600,
+            formulaText: '14 ملغ/كغ/يوم مقسمة كل 12 ساعة (7 ملغ/كغ/جرعة)',
+            sourceText: 'Medscape / Harriet Lane',
+            notes: 'تنبيه للأهل: قد يتلون براز الطفل باللون الأحمر الصدئ غير الضار عند تناول السيفدينير مع مكملات الحديد أو الحليب المدعم بالحديد. يُباعد ساعتين عن الحديد ومضادات الحموضة.'
+          },
+          {
+            id: 'cefd_qd',
+            label: 'التهاب الأذن الوسطى / البلعوم (مرة واحدة يومياً)',
+            doseMgPerKgPerDay: 14,
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (كل 24 ساعة)',
+            durationText: '10 أيام',
+            maxSingleDoseMg: 600,
+            maxDailyDoseMg: 600,
+            formulaText: '14 ملغ/كغ مرة واحدة يومياً (لا يُستخدم نظام المرة الواحدة لالتهابات الجلد)',
+            sourceText: 'Medscape Pediatrics',
+            notes: 'نظام الجرعة الواحدة يومياً لمدة 10 أيام فعال في التهاب الأذن الوسطى والبلعوم، أما التهابات الجلد فتتطلب التقسيم كل 12 ساعة.'
+          }
+        ]
+      },
+      {
+        id: 'prednisolone',
+        category: 'other',
+        nameEn: 'Prednisolone',
+        nameAr: 'بريدنيزولون (كورتيكوستيرويد فموي)',
+        formulations: [
+          { id: 'pred_5_5', label: 'شراب 5 ملغ / 5 مل (5 mg / 5 mL)', mg: 5, ml: 5 },
+          { id: 'pred_15_5', label: 'شراب 15 ملغ / 5 مل (15 mg / 5 mL)', mg: 15, ml: 5 }
+        ],
+        indications: [
+          {
+            id: 'pred_asthma',
+            label: 'نوبات الربو الحادة (Acute Asthma Exacerbation)',
+            doseMgPerKgPerDay: 1.5,
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة صباحاً (أو مقسمة مرتين يومياً)',
+            durationText: '3 - 5 أيام (بدون حاجة لتخفيض تدريجي)',
+            maxSingleDoseMg: 50,
+            maxDailyDoseMg: 50,
+            formulaText: '1 - 2 ملغ/كغ/يوم (مُحتسب على 1.5 ملغ/كغ/يوم، بحد أقصى 40-60 ملغ/يوم)',
+            sourceText: 'GINA / Medscape Pediatrics',
+            notes: 'يُعطى مع الطعام أو الحليب لتجنب تهيج المعدة، ويُفضل إعطاؤه صباحاً لمحاكاة إفراز الكورتيزول الطبيعي وتقليل الأرق.'
+          },
+          {
+            id: 'pred_croup',
+            label: 'الخناق الحنجري (Croup)',
+            doseMgPerKgPerDose: 1,
+            dosesPerDay: 1,
+            frequencyText: 'جرعة واحدة (أو لمدة 1-2 يوم حسب التقييم السريري)',
+            durationText: '1 - 2 يوم',
+            maxSingleDoseMg: 40,
+            maxDailyDoseMg: 40,
+            formulaText: '1 ملغ/كغ كجرعة أولية (الديكساميثازون 0.6 ملغ/كغ هو الخيار الأول غالباً)',
+            sourceText: 'Medscape Pediatrics',
+            notes: 'يُعطى بعد الطعام. راجع الطبيب فوراً في حال ظهور صعوبة تنفس أو صرير أثناء الراحة.'
+          }
+        ]
+      },
+      {
+        id: 'dexamethasone',
+        category: 'other',
+        nameEn: 'Dexamethasone',
+        nameAr: 'ديكساميثازون (كورتيكوستيرويد للخناق والربو)',
+        formulations: [
+          { id: 'dex_0_5_5', label: 'شراب / إكسير 0.5 ملغ / 5 مل (0.5 mg / 5 mL)', mg: 0.5, ml: 5, isDrops: false },
+          { id: 'dex_2_5', label: 'محلول فموي 2 ملغ / 5 مل (2 mg / 5 mL)', mg: 2, ml: 5, isDrops: false },
+          { id: 'dex_4_1', label: 'أمبول / محلول 4 ملغ / 1 مل (4 mg / mL)', mg: 4, ml: 1, isDrops: false }
+        ],
+        indications: [
+          {
+            id: 'dex_croup',
+            label: 'الخناق الحنجري (Croup - الخيار الأول)',
+            doseMgPerKgPerDose: 0.6,
+            dosesPerDay: 1,
+            frequencyText: 'جرعة واحدة فقط (Single Dose)',
+            durationText: 'يوم واحد (جرعة واحدة)',
+            maxSingleDoseMg: 16,
+            maxDailyDoseMg: 16,
+            formulaText: '0.6 ملغ/كغ كجرعة واحدة (المدى: 0.15 - 0.6 ملغ/كغ، بحد أقصى 10-16 ملغ)',
+            sourceText: 'AAP / Medscape Pediatrics',
+            notes: 'يُعد الخيار الأول لعلاج الخناق الحنجري (Croup). يُفضل استخدام تركيز 2 ملغ/5 مل أو 4 ملغ/1 مل لتقليل حجم السائل المعطى للطفل.'
+          },
+          {
+            id: 'dex_asthma',
+            label: 'نوبات الربو الحادة (Acute Asthma Exacerbation)',
+            doseMgPerKgPerDose: 0.6,
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً',
+            durationText: '1 - 2 يوم',
+            maxSingleDoseMg: 16,
+            maxDailyDoseMg: 16,
+            formulaText: '0.6 ملغ/كغ/يوم (بحد أقصى 16 ملغ/يوم) لمدة يوم أو يومين كبديل للبريدنيزولون',
+            sourceText: 'GINA / Medscape Pediatrics',
+            notes: 'يُعطى بعد الطعام لتقليل تهيج المعدة. يتميز بطول عمر النصف (36-72 ساعة) مما يغني عن الاستمرار لأكثر من يومين في نوبات الربو الحادة.'
+          }
+        ]
+      },
+      {
+        id: 'cetirizine',
+        category: 'allergy',
+        nameEn: 'Cetirizine',
+        nameAr: 'سيتيريزين (مضاد هيستامين - جيل ثانٍ)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'cet_5_5', label: 'شراب 5 ملغ / 5 مل (5 mg / 5 mL)', mg: 5, ml: 5, isDrops: false },
+          { id: 'cet_10_1', label: 'نقط فموية 10 ملغ / 1 مل (10 mg / mL Drops)', mg: 10, ml: 1, isDrops: true }
+        ],
+        indications: [
+          {
+            id: 'cet_allergy',
+            label: 'التهاب الأنف التحسسي / الشرى (Urticaria)',
+            stepRule: 'cetirizine',
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (مساءً)',
+            durationText: 'حسب استمرار أعراض الحساسية',
+            formulaText: 'حسب العمر: (6-23 شهراً: 2.5 ملغ)، (2-5 سنوات: 2.5-5 ملغ)، (≥6 سنوات: 5-10 ملغ)',
+            sourceText: 'Medscape / FDA Pediatric Dosing',
+            notes: 'يُفضل إعطاؤه مساءً لاحتمال تسببه بنعاس خفيف لدى بعض الأطفال. تُحدد الجرعة بدقة أكبر عند إدخال عمر الطفل.'
+          }
+        ]
+      },
+      {
+        id: 'loratadine',
+        category: 'allergy',
+        nameEn: 'Loratadine',
+        nameAr: 'لوراتادين (مضاد هيستامين لا يسبب النعاس)',
+        minAgeMonths: 24,
+        formulations: [
+          { id: 'lor_5_5', label: 'شراب 5 ملغ / 5 مل (5 mg / 5 mL)', mg: 5, ml: 5, isDrops: false }
+        ],
+        indications: [
+          {
+            id: 'lor_allergy',
+            label: 'حساسية الأنف والجلد (Allergic Rhinitis / Urticaria)',
+            stepRule: 'loratadine',
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (كل 24 ساعة)',
+            durationText: 'حسب استمرار الأعراض',
+            formulaText: 'العمر 2-5 سنوات: 5 ملغ (5 مل) مرة يومياً • العمر ≥6 سنوات: 10 ملغ (10 مل) مرة يومياً',
+            sourceText: 'Medscape / Harriet Lane',
+            notes: 'لا يسبب النعاس غالباً. غير معتمد للأطفال دون عمر سنتين (24 شهراً).'
+          }
+        ]
+      },
+      {
+        id: 'desloratadine',
+        category: 'allergy',
+        nameEn: 'Desloratadine',
+        nameAr: 'ديسلوراتادين (مضاد هيستامين - جيل ثانٍ)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'des_2_5_5', label: 'شراب 2.5 ملغ / 5 مل (0.5 mg / mL)', mg: 2.5, ml: 5, isDrops: false }
+        ],
+        indications: [
+          {
+            id: 'des_allergy',
+            label: 'التهاب الأنف التحسسي والشرى المزمن',
+            stepRule: 'desloratadine',
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (كل 24 ساعة)',
+            durationText: 'حسب استمرار الأعراض',
+            formulaText: '6-11 شهراً: 1 ملغ (2 مل) • 1-5 سنوات: 1.25 ملغ (2.5 مل) • 6-11 سنة: 2.5 ملغ (5 مل) • ≥12 سنة: 5 ملغ (10 مل)',
+            sourceText: 'Medscape / EMA Pediatric Dosing',
+            notes: 'يُعطى مرة واحدة يومياً مع أو بدون طعام، ويتميز بقلة تسببه بالنعاس وطول مدة مفعوله.'
+          }
+        ]
+      },
+      {
+        id: 'levocetirizine',
+        category: 'allergy',
+        nameEn: 'Levocetirizine',
+        nameAr: 'ليفوسيتيريزين (مضاد هيستامين)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'levo_2_5_5', label: 'شراب 2.5 ملغ / 5 مل (0.5 mg / mL)', mg: 2.5, ml: 5, isDrops: false }
+        ],
+        indications: [
+          {
+            id: 'levo_allergy',
+            label: 'حساسية الأنف والشرى (Urticaria)',
+            stepRule: 'levocetirizine',
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (مساءً)',
+            durationText: 'حسب استمرار الأعراض',
+            formulaText: '6 أشهر - 5 سنوات: 1.25 ملغ (2.5 مل) مساءً • 6-11 سنة: 2.5 ملغ (5 مل) مساءً • ≥12 سنة: 5 ملغ (10 مل)',
+            sourceText: 'Medscape / FDA Pediatric Dosing',
+            notes: 'يُعطى في المساء. يجب تعديل الجرعة أو تجنبه في حالات القصور الكلوي.'
+          }
+        ]
+      },
+      {
+        id: 'fexofenadine',
+        category: 'allergy',
+        nameEn: 'Fexofenadine',
+        nameAr: 'فيكسوفينادين (تلفاست - مضاد هيستامين)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'fex_30_5', label: 'معلق 30 ملغ / 5 مل (30 mg / 5 mL)', mg: 30, ml: 5, isDrops: false }
+        ],
+        indications: [
+          {
+            id: 'fex_allergy',
+            label: 'التهاب الأنف التحسسي والشرى المزمن',
+            stepRule: 'fexofenadine',
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً)',
+            durationText: 'حسب استمرار الأعراض',
+            formulaText: '6 أشهر - أقل من سنتين: 15 ملغ (2.5 مل) مرتين يومياً • 2 - 11 سنة: 30 ملغ (5 مل) مرتين يومياً',
+            sourceText: 'Medscape / FDA Pediatric Dosing',
+            notes: 'يُرج المعلق جيداً قبل الاستخدام. يُعطى مع الماء، ويُتجنب إعطاؤه مع عصائر الفاكهة (مثل التفاح أو البرتقال) لأنها تقلل امتصاصه.'
+          }
+        ]
+      },
+      {
+        id: 'chlorpheniramine',
+        category: 'allergy',
+        nameEn: 'Chlorpheniramine Maleate',
+        nameAr: 'كلورفينيرامين (مضاد هيستامين - جيل أول)',
+        minAgeMonths: 24,
+        formulations: [
+          { id: 'cpm_2_5', label: 'شراب 2 ملغ / 5 مل (2 mg / 5 mL)', mg: 2, ml: 5, isDrops: false }
+        ],
+        indications: [
+          {
+            id: 'cpm_allergy',
+            label: 'الحكة الشديدة / التحسس الجلدي الحاد / الرشح',
+            doseMgPerKgPerDay: 0.35,
+            dosesPerDay: 4,
+            frequencyText: 'كل 6 ساعات (3 - 4 مرات يومياً)',
+            durationText: '3 - 5 أيام عند اللزوم',
+            maxSingleDoseMg: 4,
+            maxDailyDoseMg: 16,
+            formulaText: '0.35 ملغ/كغ/يوم مقسمة كل 6 ساعات (أو 1 ملغ لعمر 2-5 سنوات، 2 ملغ لعمر 6-11 سنة كل 4-6 ساعات)',
+            sourceText: 'Harriet Lane / BNF for Children',
+            notes: 'يسبب النعاس وجفاف الفم كونه من الجيل الأول. لا يُنصح به للأطفال دون عمر سنتين.'
+          }
+        ]
+      },
+      {
+        id: 'montelukast',
+        category: 'allergy',
+        nameEn: 'Montelukast',
+        nameAr: 'مونتيلوكاست (مضاد الليكوترين للحساسية والربو)',
+        minAgeMonths: 6,
+        formulations: [
+          { id: 'mont_4', label: 'حبيبات فموية أو أقراص مضغ 4 ملغ (4 mg)', mg: 4, ml: 1, unitName: 'كيس / قرص مضغ' },
+          { id: 'mont_5', label: 'أقراص مضغ 5 ملغ (5 mg Chewable)', mg: 5, ml: 1, unitName: 'قرص مضغ' }
+        ],
+        indications: [
+          {
+            id: 'mont_allergy',
+            label: 'التهاب الأنف التحسسي والوقاية من الربو',
+            stepRule: 'montelukast',
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً (مساءً)',
+            durationText: 'حسب خطة الطبيب المعالج',
+            formulaText: '6 أشهر - 5 سنوات: 4 ملغ مساءً • 6 - 14 سنة: 5 ملغ مساءً • ≥15 سنة: 10 ملغ مساءً',
+            sourceText: 'Medscape / GINA Guidelines',
+            notes: 'يُعطى مساءً. الحبيبات الفموية (4 ملغ) تُعطى مباشرة في الفم أو تُخلط بملعقة من طعام لين بارد/بدرجة حرارة الغرفة (ليس سائلًا) وتُستخدم خلال 15 دقيقة.'
+          }
+        ]
+      },
+      {
+        id: 'albendazole',
+        category: 'anthelmintic',
+        nameEn: 'Albendazole',
+        nameAr: 'ألبيندازول (مضاد للديدان والطفيليات)',
+        minAgeMonths: 12,
+        formulations: [
+          { id: 'alb_200_5', label: 'معلق 200 ملغ / 5 مل (200 mg / 5 mL)', mg: 200, ml: 5, isDrops: false },
+          { id: 'alb_400_10', label: 'معلق 400 ملغ / 10 مل (زجاجة جرعة واحدة 10 mL)', mg: 400, ml: 10, isDrops: false },
+          { id: 'alb_400_tab', label: 'أقراص مضغ / بلع 400 ملغ (400 mg Tablet)', mg: 400, ml: 1, unitName: 'قرص' }
+        ],
+        indications: [
+          {
+            id: 'alb_pinworm',
+            label: 'الديدان الدبوسية (Pinworm) / الأسكاريس / الديدان الخطافية',
+            stepRule: 'albendazole_standard',
+            dosesPerDay: 1,
+            frequencyText: 'جرعة واحدة (تُكرر بعد أسبوعين في الديدان الدبوسية)',
+            durationText: 'يوم واحد (وتُعاد الجرعة بعد 14 يوماً)',
+            formulaText: 'العمر 1 - 2 سنة: 200 ملغ جرعة واحدة • العمر ≥ 2 سنة: 400 ملغ جرعة واحدة',
+            sourceText: 'CDC / WHO / Medscape Pediatrics',
+            notes: 'في حالات الديدان الدبوسية (Enterobiasis)، يجب تكرار نفس الجرعة بعد أسبوعين (14 يوماً) وعلاج جميع أفراد الأسرة المخالطين لمنع عودة العدوى. يُفضل إعطاؤه مع الطعام.'
+          },
+          {
+            id: 'alb_giardia',
+            label: 'داء الجيارديات (Giardiasis) أو الديدان الشريطية/الأسطوانية',
+            stepRule: 'albendazole_giardia',
+            dosesPerDay: 1,
+            frequencyText: 'مرة واحدة يومياً مع الطعام',
+            durationText: '5 أيام متتالية (للجيارديا) أو 3 أيام (للشريطية)',
+            formulaText: 'العمر 1 - 2 سنة: 200 ملغ يومياً • العمر ≥ 2 سنة: 400 ملغ يومياً لمدة 5 أيام (أو 15 ملغ/كغ/يوم بحد أقصى 400 ملغ)',
+            sourceText: 'Medscape / AAP Red Book',
+            notes: 'يُعطى مع وجبة تحتوي على دهون خفيفة لتحسين الامتصاص. يجب رج الزجاجة جيداً قبل كل جرعة.'
+          }
+        ]
+      },
+      {
+        id: 'mebendazole',
+        category: 'anthelmintic',
+        nameEn: 'Mebendazole',
+        nameAr: 'ميبيندازول (مضاد للديدان المعوية)',
+        minAgeMonths: 24,
+        formulations: [
+          { id: 'meb_100_5', label: 'معلق 100 ملغ / 5 مل (100 mg / 5 mL)', mg: 100, ml: 5, isDrops: false },
+          { id: 'meb_100_tab', label: 'أقراص مضغ 100 ملغ (100 mg Chewable)', mg: 100, ml: 1, unitName: 'قرص' }
+        ],
+        indications: [
+          {
+            id: 'meb_pinworm',
+            label: 'الديدان الدبوسية (Enterobiasis / Pinworm)',
+            stepRule: 'mebendazole_pinworm',
+            dosesPerDay: 1,
+            frequencyText: 'جرعة واحدة (تُكرر بعد أسبوعين)',
+            durationText: 'يوم واحد (وتُعاد الجرعة بعد 14 يوماً)',
+            formulaText: 'العمر ≥ 2 سنة: 100 ملغ جرعة واحدة، وتُكرر جرعة 100 ملغ بعد أسبوعين',
+            sourceText: 'CDC / Medscape Pediatrics',
+            notes: 'جرعة ثابتة (100 ملغ) بغض النظر عن الوزن للأطفال من عمر سنتين فأكثر. يُنصح بعلاج جميع أفراد الأسرة في نفس الوقت وتكرار الجرعة بعد 14 يوماً.'
+          },
+          {
+            id: 'meb_roundworm',
+            label: 'الأسكاريس / الديدان الخطافية / السوطية (3 أيام)',
+            stepRule: 'mebendazole_3day',
+            dosesPerDay: 2,
+            frequencyText: 'كل 12 ساعة (مرتين يومياً: صباحاً ومساءً)',
+            durationText: '3 أيام متتالية',
+            formulaText: 'العمر ≥ 2 سنة: 100 ملغ مرتين يومياً (صباحاً ومساءً) لمدة 3 أيام متتالية',
+            sourceText: 'Medscape / Harriet Lane',
+            notes: 'الجرعة هي 100 ملغ مرتين يومياً لمدة 3 أيام للأطفال ≥ سنتين. يمكن مضغ الأقراص أو سحقها وخلطها بالطعام، أو استخدام المعلق السائل.'
+          }
+        ]
+      }
+    ];
+
+    // DOM Elements
+    const drugSearchInput = document.getElementById('drug-search');
+    const drugSelect = document.getElementById('drug-select');
+    const formulationSelect = document.getElementById('formulation-select');
+    const indicationSelect = document.getElementById('indication-select');
+    const weightInput = document.getElementById('weight-input');
+    const ageInput = document.getElementById('age-input');
+    const ageUnitSelect = document.getElementById('age-unit');
+    const calculateBtn = document.getElementById('calculate-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const errorBox = document.getElementById('error-box');
+    const errorText = document.getElementById('error-text');
+    const resultSection = document.getElementById('result-section');
+    const categoryBtns = document.querySelectorAll('.cat-btn');
+
+    let currentCategory = 'all';
+    let lastCalculationPayload = null;
+    const HISTORY_STORAGE_KEY = 'dr_abdallah_radi_calc_history_v1';
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupPWA();
+      populateDrugDropdown();
+      renderHistory();
+    });
+
+    // ==========================================
+    // PWA Setup & Direct Mobile App Installation
+    // ==========================================
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('تم تثبيت تطبيق Dr.Abdallah radi على هاتفك بنجاح!');
+    });
+
+    function setupPWA() {
+      try {
+        // Generate crisp 512x512 PNG icon via Canvas for Android/iOS home screen
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Gradient background
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#1e3a8a');
+        grad.addColorStop(0.5, '#2563eb');
+        grad.addColorStop(1, '#06b6d4');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Medical cross badge
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.beginPath();
+        ctx.roundRect(96, 96, 320, 320, 72);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(226, 146, 60, 220, 16);
+        ctx.roundRect(146, 226, 220, 60, 16);
+        ctx.fill();
+
+        const iconDataUrl = canvas.toDataURL('image/png');
+        const appleLink = document.getElementById('apple-touch-icon-link');
+        if (appleLink) appleLink.href = iconDataUrl;
+
+        // Build Web App Manifest dynamically
+        const manifest = {
+          name: 'Dr.Abdallah radi - حاسبة الجرعات للأطفال',
+          short_name: 'Dr.Abdallah radi',
+          description: 'حاسبة الجرعات الدوائية للأطفال تعمل بدون إنترنت',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#f8fafc',
+          theme_color: '#1d4ed8',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        // Register inline Service Worker if running on HTTPS / localhost
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'dr-abdallah-radi-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+              );
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              event.respondWith(
+                caches.match(event.request).then((cached) => cached || fetch(event.request).catch(() => cached))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        // Fallback silently if sandboxed
+      }
+    }
+
+    async function triggerAppInstall() {
+      // 1. If browser native install prompt is ready (Android Chrome/Edge/Samsung), trigger immediately!
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('جاري تثبيت التطبيق على شاشة هاتفك...');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      // 2. Otherwise show smart instructions modal for iPhone (Safari), In-App browsers, or manual install
+      const modal = document.getElementById('install-modal');
+      const body = document.getElementById('install-modal-body');
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isInApp = /FBAN|FBAV|Instagram|Telegram|WhatsApp|Messenger|TikTok/i.test(ua);
+
+      if (isInApp) {
+        body.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-amber-900 font-semibold">
+            أنت تفتح الرابط من داخل تطبيق (فيسبوك / ماسنجر / تيليجرام / واتساب).
+          </div>
+          <ol class="list-decimal list-inside space-y-2 font-medium text-slate-700">
+            <li>اضغط على زر النقاط الثلاث <strong>(⋮)</strong> أو زر المشاركة في زاوية الشاشة.</li>
+            <li>اختر <strong>«فتح في المتصفح» (Open in Chrome / Safari)</strong>.</li>
+            <li>بعد الفتح في المتصفح، اضغط <strong>«تنزيل التطبيق»</strong> مرة أخرى وسينزل مباشرة على هاتفك.</li>
+          </ol>
+        `;
+      } else if (isIOS) {
+        body.innerHTML = `
+          <p class="font-bold text-slate-800">لتثبيت التطبيق على الآيفون والآيباد (Safari):</p>
+          <ol class="list-decimal list-inside space-y-2 font-medium text-slate-700">
+            <li>اضغط على زر <strong>المشاركة (Share)</strong> في شريط متصفح Safari بالأسفل.</li>
+            <li>مرّر القائمة واختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.</li>
+            <li>اضغط <strong>«إضافة» (Add)</strong>، وسيظهر التطبيق باسم <strong>Dr.Abdallah radi</strong> على شاشتك ويعمل بملء الشاشة.</li>
+          </ol>
+        `;
+      } else {
+        body.innerHTML = `
+          <p class="font-bold text-slate-800">لتثبيت التطبيق على أندرويد أو الكمبيوتر:</p>
+          <ol class="list-decimal list-inside space-y-2 font-medium text-slate-700">
+            <li>تأكد من فتح الرابط عبر متصفح <strong>Chrome</strong> أو <strong>Edge</strong> على رابط <strong>HTTPS</strong> (مثل GitHub Pages).</li>
+            <li>من قائمة المتصفح <strong>(⋮)</strong> اختر <strong>«تثبيت التطبيق» (Install App)</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>
+            <li>أو اضغط بالأسفل لتنزيل ملف التطبيق للعمل بدون إنترنت فوراً.</li>
+          </ol>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('install-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Category Filter Listeners
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        categoryBtns.forEach(b => {
+          b.classList.remove('active-pill');
+          b.classList.add('bg-slate-100/90', 'text-slate-600');
+        });
+        btn.classList.remove('bg-slate-100/90', 'text-slate-600');
+        btn.classList.add('active-pill');
+        
+        currentCategory = btn.getAttribute('data-cat');
+        populateDrugDropdown();
+      });
+    });
+
+    // Search Input Listener
+    drugSearchInput.addEventListener('input', () => {
+      populateDrugDropdown();
+    });
+
+    // Populate Drugs Dropdown based on category and search
+    function populateDrugDropdown(selectedDrugId = null) {
+      const query = drugSearchInput.value.trim().toLowerCase();
+      const filtered = MEDICATIONS.filter(med => {
+        const matchesCat = currentCategory === 'all' || med.category === currentCategory;
+        const matchesQuery = !query || 
+          med.nameEn.toLowerCase().includes(query) || 
+          med.nameAr.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      drugSelect.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'لا توجد أدوية مطابقة للبحث...';
+        drugSelect.appendChild(opt);
+        formulationSelect.innerHTML = '';
+        indicationSelect.innerHTML = '';
+        return;
+      }
+
+      filtered.forEach(med => {
+        const opt = document.createElement('option');
+        opt.value = med.id;
+        opt.textContent = `${med.nameEn} — ${med.nameAr}`;
+        drugSelect.appendChild(opt);
+      });
+
+      if (selectedDrugId && filtered.some(m => m.id === selectedDrugId)) {
+        drugSelect.value = selectedDrugId;
+      }
+
+      onDrugChange();
+    }
+
+    // Update Formulations & Indications when Drug changes
+    drugSelect.addEventListener('change', onDrugChange);
+
+    function onDrugChange(selectedFormId = null, selectedIndId = null) {
+      const med = MEDICATIONS.find(m => m.id === drugSelect.value);
+      if (!med) return;
+
+      // Populate formulations
+      formulationSelect.innerHTML = '';
+      med.formulations.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.label;
+        formulationSelect.appendChild(opt);
+      });
+      if (selectedFormId && med.formulations.some(f => f.id === selectedFormId)) {
+        formulationSelect.value = selectedFormId;
+      }
+
+      // Populate indications
+      indicationSelect.innerHTML = '';
+      med.indications.forEach(ind => {
+        const opt = document.createElement('option');
+        opt.value = ind.id;
+        opt.textContent = ind.label;
+        indicationSelect.appendChild(opt);
+      });
+      if (selectedIndId && med.indications.some(i => i.id === selectedIndId)) {
+        indicationSelect.value = selectedIndId;
+      }
+    }
+
+    // Quick weight button handler
+    function setQuickWeight(w) {
+      weightInput.value = w;
+      hideError();
+      calculateDose();
+    }
+
+    // Enter key triggers calculation
+    [weightInput, ageInput].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          calculateDose();
+        }
+      });
+    });
+
+    calculateBtn.addEventListener('click', calculateDose);
+
+    resetBtn.addEventListener('click', () => {
+      weightInput.value = '';
+      ageInput.value = '';
+      ageUnitSelect.value = 'months';
+      drugSearchInput.value = '';
+      currentCategory = 'all';
+      categoryBtns.forEach(b => {
+        b.classList.remove('active-pill');
+        b.classList.add('bg-slate-100/90', 'text-slate-600');
+      });
+      categoryBtns[0].classList.remove('bg-slate-100/90', 'text-slate-600');
+      categoryBtns[0].classList.add('active-pill');
+      populateDrugDropdown();
+      hideError();
+      resultSection.classList.add('hidden');
+      lastCalculationPayload = null;
+    });
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBox.classList.remove('hidden');
+      resultSection.classList.add('hidden');
+    }
+
+    function hideError() {
+      errorBox.classList.add('hidden');
+    }
+
+    // Standard Pediatric Weight Estimation from Age (APLS / Nelson formulas)
+    function estimateWeightFromAgeMonths(months) {
+      if (months < 1) return 3.5; // Newborn
+      if (months <= 12) {
+        // Infants (1-12 months): (Age in months + 9) / 2
+        return Math.round(((months + 9) / 2) * 10) / 10;
+      }
+      const years = months / 12;
+      if (years <= 5) {
+        // 1-5 years: (Age in years * 2) + 8
+        return Math.round(((years * 2) + 8) * 10) / 10;
+      }
+      if (years <= 12) {
+        // 6-12 years: (Age in years * 3) + 7
+        return Math.round(((years * 3) + 7) * 10) / 10;
+      }
+      // > 12 years up to 18 years
+      return Math.min(65, Math.round(((years * 3.5) + 5) * 10) / 10);
+    }
+
+    // Core Dosage Calculation Logic
+    function calculateDose(saveToHistory = true) {
+      hideError();
+
+      const med = MEDICATIONS.find(m => m.id === drugSelect.value);
+      if (!med) {
+        showError('يرجى اختيار دواء صحيح من القائمة.');
+        return;
+      }
+
+      const formulation = med.formulations.find(f => f.id === formulationSelect.value);
+      const indication = med.indications.find(i => i.id === indicationSelect.value);
+
+      // Parse optional age in months first
+      const rawAge = parseFloat(ageInput.value);
+      const ageUnit = ageUnitSelect.value;
+      let ageInMonths = null;
+      if (!isNaN(rawAge) && rawAge >= 0) {
+        ageInMonths = ageUnit === 'years' ? rawAge * 12 : rawAge;
+      }
+
+      let weight = parseFloat(weightInput.value);
+      let isEstimatedWeight = false;
+
+      if (isNaN(weight) || weight <= 0) {
+        if (ageInMonths !== null && ageInMonths <= 216) {
+          weight = estimateWeightFromAgeMonths(ageInMonths);
+          isEstimatedWeight = true;
+        } else {
+          showError('يرجى إدخال وزن الطفل بالكيلوغرام، أو إدخال عمر الطفل ليتم تقدير الوزن تلقائياً.');
+          weightInput.focus();
+          return;
+        }
+      } else if (weight > 150) {
+        showError('يرجى إدخال وزن صحيح للطفل (أقل من 150 كغ).');
+        weightInput.focus();
+        return;
+      }
+
+      const alerts = [];
+
+      if (isEstimatedWeight) {
+        alerts.push({
+          type: 'info',
+          text: `وزن تقديري: لم يتم إدخال الوزن الفعلي، لذا تم تقدير الوزن من العمر (${rawAge} ${ageUnit === 'years' ? 'سنة' : 'شهر'}) ليكون ≈ ${weight} كغ. يُفضل دائماً القياس الفعلي للطفل.`
+        });
+      }
+
+      // Check minimum age warning
+      if (med.minAgeMonths && ageInMonths !== null && ageInMonths < med.minAgeMonths) {
+        alerts.push({
+          type: 'danger',
+          text: `تحذير عمري: لا يُنصح باستخدام ${med.nameEn} للأطفال دون عمر ${med.minAgeMonths} أشهر إلا بإشراف طبي مباشر.`
+        });
+      }
+
+      let singleDoseMg = 0;
+      let dosesPerDay = indication.dosesPerDay || 1;
+      let cappedAtMax = false;
+
+      if (indication.stepRule) {
+        if (ageInMonths === null) {
+          alerts.push({
+            type: 'info',
+            text: 'تم تقدير الجرعة بناءً على الوزن التقريبي. يُنصح بشدة بإدخال عمر الطفل للحصول على الجرعة العمرية الدقيقة لأدوية الحساسية.'
+          });
+        }
+
+        const estMonths = ageInMonths !== null
+          ? ageInMonths
+          : (weight < 10 ? 12 : weight < 14 ? 30 : weight < 20 ? 54 : weight < 32 ? 96 : 150);
+
+        switch (indication.stepRule) {
+          case 'cetirizine':
+            if (estMonths < 24) singleDoseMg = 2.5;
+            else if (estMonths < 72) singleDoseMg = weight >= 15 ? 5 : 2.5;
+            else singleDoseMg = weight >= 30 ? 10 : 5;
+            break;
+
+          case 'loratadine':
+            singleDoseMg = estMonths < 72 ? 5 : 10;
+            break;
+
+          case 'desloratadine':
+            if (estMonths < 12) singleDoseMg = 1;
+            else if (estMonths < 72) singleDoseMg = 1.25;
+            else if (estMonths < 144) singleDoseMg = 2.5;
+            else singleDoseMg = 5;
+            break;
+
+          case 'levocetirizine':
+            if (estMonths < 72) singleDoseMg = 1.25;
+            else if (estMonths < 144) singleDoseMg = 2.5;
+            else singleDoseMg = 5;
+            break;
+
+          case 'fexofenadine':
+            if (estMonths < 24) singleDoseMg = 15;
+            else if (estMonths < 144) singleDoseMg = 30;
+            else singleDoseMg = 60;
+            break;
+
+          case 'montelukast':
+            if (estMonths < 72) singleDoseMg = 4;
+            else if (estMonths < 180) singleDoseMg = 5;
+            else singleDoseMg = 10;
+            break;
+
+          case 'albendazole_standard':
+          case 'albendazole_giardia':
+            singleDoseMg = estMonths < 24 ? 200 : 400;
+            break;
+
+          case 'mebendazole_pinworm':
+          case 'mebendazole_3day':
+            singleDoseMg = 100;
+            break;
+        }
+      } else if (indication.doseMgPerKgPerDose) {
+        singleDoseMg = weight * indication.doseMgPerKgPerDose;
+      } else if (indication.doseMgPerKgPerDay) {
+        const totalDailyMg = weight * indication.doseMgPerKgPerDay;
+        singleDoseMg = totalDailyMg / dosesPerDay;
+      }
+
+      // Apply adult/maximum single dose cap
+      if (indication.maxSingleDoseMg && singleDoseMg > indication.maxSingleDoseMg) {
+        singleDoseMg = indication.maxSingleDoseMg;
+        cappedAtMax = true;
+      }
+
+      // Apply max daily dose cap
+      if (indication.maxDailyDoseMg && (singleDoseMg * dosesPerDay) > indication.maxDailyDoseMg) {
+        singleDoseMg = indication.maxDailyDoseMg / dosesPerDay;
+        cappedAtMax = true;
+      }
+
+      if (cappedAtMax) {
+        alerts.push({
+          type: 'warning',
+          text: `تنبيه الحد الأقصى: تم تثبيت الجرعة عند الحد الأقصى المسموح به للبالغين/الأطفال الكبار (${Math.round(singleDoseMg)} ملغ للجرعة الواحدة).`
+        });
+      }
+
+      // Convert mg to mL (or unit count for sachets/chewables) based on selected formulation
+      const rawMl = (singleDoseMg / formulation.mg) * formulation.ml;
+      const roundedMl = Math.round(rawMl * 10) / 10;
+      const actualMgGiven = Math.round(((roundedMl / formulation.ml) * formulation.mg) * 100) / 100;
+      const dailyMl = Math.round((roundedMl * dosesPerDay) * 10) / 10;
+      const dailyMg = Math.round((actualMgGiven * dosesPerDay) * 100) / 100;
+      const unitLabel = formulation.unitName || 'مل (mL)';
+      const shortUnitLabel = formulation.unitName || 'مل';
+
+      // Drops helper note (approx 20 drops = 1 mL)
+      let dropsNote = '';
+      if (formulation.isDrops) {
+        const approxDrops = Math.round(roundedMl * 20);
+        dropsNote = ` (≈ ${approxDrops} نقطة تقريباً باستخدام القطارة القياسية)`;
+      }
+
+      // Render Alerts
+      const alertsContainer = document.getElementById('res-alerts');
+      alertsContainer.innerHTML = '';
+      if (alerts.length > 0) {
+        alertsContainer.classList.remove('hidden');
+        alerts.forEach(al => {
+          const div = document.createElement('div');
+          const styleClass = al.type === 'danger' 
+            ? 'bg-rose-50 border-rose-200 text-rose-800' 
+            : al.type === 'warning'
+            ? 'bg-amber-50 border-amber-200 text-amber-900'
+            : 'bg-sky-50 border-sky-200 text-sky-800';
+          div.className = `border rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-start gap-2 ${styleClass}`;
+          div.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${al.text}</span>`;
+          alertsContainer.appendChild(div);
+        });
+      } else {
+        alertsContainer.classList.add('hidden');
+      }
+
+      // Update Result Card UI
+      document.getElementById('res-drug-title').textContent = `${med.nameEn} — ${med.nameAr}`;
+      const ageLabel = ageInMonths !== null ? ` • العمر: ${rawAge} ${ageUnit === 'years' ? 'سنة' : 'شهر'}` : '';
+      const weightLabelText = isEstimatedWeight ? `${weight} كغ (تقديري)` : `${weight} كغ`;
+      document.getElementById('res-subtitle').textContent = `${formulation.label} • الوزن: ${weightLabelText}${ageLabel}`;
+
+      document.getElementById('res-dose-ml').textContent = roundedMl.toFixed(1);
+      document.getElementById('res-dose-ml').nextElementSibling.textContent = unitLabel;
+      document.getElementById('res-dose-mg').textContent = `تعادل ${actualMgGiven} ملغ لكل جرعة${dropsNote}`;
+
+      document.getElementById('res-frequency').textContent = indication.frequencyText;
+      document.getElementById('res-daily-total').textContent = dosesPerDay > 1 
+        ? `الإجمالي اليومي: ${dailyMl.toFixed(1)} ${shortUnitLabel} (${dailyMg} ملغ)` 
+        : `جرعة واحدة يومياً: ${dailyMl.toFixed(1)} ${shortUnitLabel} (${dailyMg} ملغ)`;
+      document.getElementById('res-duration').textContent = indication.durationText;
+      document.getElementById('res-indication-tag').textContent = indication.label;
+
+      document.getElementById('res-clinical-notes').textContent = indication.notes;
+      document.getElementById('res-formula').textContent = indication.formulaText;
+      document.getElementById('res-source').textContent = indication.sourceText;
+
+      resultSection.classList.remove('hidden');
+      lucide.createIcons();
+
+      // Store payload for copy/share/history
+      lastCalculationPayload = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        dateStr: new Date().toLocaleDateString('ar-EG'),
+        drugId: med.id,
+        drugName: `${med.nameEn} (${med.nameAr})`,
+        formulationId: formulation.id,
+        formulationLabel: formulation.label,
+        indicationId: indication.id,
+        indicationLabel: indication.label,
+        weight: weight,
+        isEstimatedWeight: isEstimatedWeight,
+        rawAge: isNaN(rawAge) ? '' : rawAge,
+        ageUnit: ageUnit,
+        doseMl: roundedMl.toFixed(1),
+        unitLabel: shortUnitLabel,
+        doseMg: actualMgGiven,
+        frequency: indication.frequencyText,
+        duration: indication.durationText
+      };
+
+      if (saveToHistory) {
+        saveCalculationToHistory(lastCalculationPayload);
+      }
+
+      // Smooth scroll to result on mobile
+      if (window.innerWidth < 768) {
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Format text for Copy and WhatsApp Share
+    function buildFormattedShareText() {
+      if (!lastCalculationPayload) return '';
+      const p = lastCalculationPayload;
+      const weightStr = p.isEstimatedWeight ? `${p.weight} كغ (مُقدّر من العمر)` : `${p.weight} كغ`;
+      return [
+        `🩺 *Dr.Abdallah radi — حاسبة الجرعات للأطفال*`,
+        `--------------------------`,
+        `💊 *الدواء:* ${p.drugName}`,
+        `🧪 *التركيز:* ${p.formulationLabel}`,
+        `⚖️ *وزن الطفل:* ${weightStr}`,
+        `✅ *الجرعة الواحدة:* ${p.doseMl} ${p.unitLabel || 'مل'} (${p.doseMg} ملغ)`,
+        `🕒 *التكرار:* ${p.frequency}`,
+        `📅 *المدة المقترحة:* ${p.duration}`,
+        `--------------------------`,
+        `⚠️ يرجى مراجعة الطبيب أو الصيدلي والتحقق من التركيز قبل الاستخدام.`
+      ].join('\n');
+    }
+
+    // Copy to clipboard using execCommand fallback for iFrame compatibility
+    function copyResultText() {
+      const text = buildFormattedShareText();
+      if (!text) return;
+
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ تفاصيل الجرعة إلى الحافظة');
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // Share via WhatsApp (generic share without any hardcoded phone number)
+    function shareWhatsApp() {
+      const text = buildFormattedShareText();
+      if (!text) return;
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Toast feedback helper
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // LocalStorage History Management
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCalculationToHistory(item) {
+      let history = getHistory();
+      history.unshift(item);
+      if (history.length > 10) history = history.slice(0, 10);
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function clearHistory() {
+      try {
+        localStorage.removeItem(HISTORY_STORAGE_KEY);
+      } catch (e) {}
+      renderHistory();
+      showToast('تم مسح سجل الحسابات المحلي');
+    }
+
+    function loadHistoryItem(index) {
+      const history = getHistory();
+      const item = history[index];
+      if (!item) return;
+
+      currentCategory = 'all';
+      drugSearchInput.value = '';
+      categoryBtns.forEach(b => {
+        b.classList.remove('active-pill');
+        b.classList.add('bg-slate-100/90', 'text-slate-600');
+      });
+      categoryBtns[0].classList.remove('bg-slate-100/90', 'text-slate-600');
+      categoryBtns[0].classList.add('active-pill');
+
+      populateDrugDropdown(item.drugId);
+      onDrugChange(item.formulationId, item.indicationId);
+      weightInput.value = item.isEstimatedWeight ? '' : item.weight;
+      ageInput.value = item.rawAge || '';
+      ageUnitSelect.value = item.ageUnit || 'months';
+
+      calculateDose(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHistory() {
+      const history = getHistory();
+      const container = document.getElementById('history-list');
+      const clearBtn = document.getElementById('clear-history-btn');
+
+      if (history.length === 0) {
+        clearBtn.classList.add('hidden');
+        container.innerHTML = `
+          <div class="text-center py-6 text-slate-400 text-xs sm:text-sm">
+            لا توجد حسابات محفوظة بعد. ستظهر آخر 10 حسابات أجريتها هنا تلقائياً.
+          </div>
+        `;
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      container.innerHTML = history.map((item, idx) => `
+        <div onclick="loadHistoryItem(${idx})" class="group flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/80 hover:border-medical-300 hover:bg-medical-50/40 transition cursor-pointer">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-slate-800 truncate">${item.drugName}</span>
+              <span class="text-xs font-bold bg-medical-100 text-medical-800 px-2 py-0.5 rounded-md shrink-0">
+                ${item.doseMl} ${item.unitLabel || 'مل'}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 truncate mt-0.5">
+              الوزن: ${item.weight} كغ • ${item.formulationLabel} • ${item.frequency}
+            </p>
+          </div>
+          <div class="text-left shrink-0 flex items-center gap-2">
+            <span class="text-[11px] text-slate-400 hidden sm:inline">${item.timestamp}</span>
+            <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400 group-hover:text-medical-600 transition"></i>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // Download self-contained HTML copy for offline use
+    function downloadOfflineCopy() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Dr.Abdallah-radi-offline.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل نسخة أوفلاين (ملف HTML يُفتح في المتصفح وليس APK)');
+    }
+  </script>
+</body>
+</html>
